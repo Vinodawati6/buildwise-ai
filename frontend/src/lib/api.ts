@@ -1,8 +1,15 @@
 export function getApiBase(): string {
-  const envUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
-  if (envUrl) {
-    const clean = envUrl.replace(/\/+$/, "");
-    return clean.endsWith("/api/v1") ? clean : `${clean}/api/v1`;
+  const rawEnv = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (rawEnv) {
+    const firstToken = rawEnv.split(/\s+/)[0] || "";
+    try {
+      const parsed = new URL(firstToken);
+      const cleanPath = parsed.pathname.replace(/\/+$/, "");
+      const apiPath = cleanPath.endsWith("/api/v1") ? cleanPath : "/api/v1";
+      return `${parsed.origin}${apiPath}`;
+    } catch {
+      // Ignore malformed env var and fall through to runtime origin detection
+    }
   }
   if (typeof window !== "undefined") {
     const { protocol, hostname } = window.location;
