@@ -1,11 +1,16 @@
 export function getApiBase(): string {
-  if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL;
+  const envUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (envUrl) {
+    const clean = envUrl.replace(/\/+$/, "");
+    return clean.endsWith("/api/v1") ? clean : `${clean}/api/v1`;
   }
   if (typeof window !== "undefined") {
     const { protocol, hostname } = window.location;
     if (hostname.includes(".app.github.dev")) {
       return `${protocol}//${hostname.replace("-3000.", "-8000.")}/api/v1`;
+    }
+    if (hostname.endsWith(".vercel.app")) {
+      return "https://buildwise-ai-backend-95gv.onrender.com/api/v1";
     }
   }
   return "http://localhost:8000/api/v1";
