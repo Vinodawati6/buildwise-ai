@@ -1,10 +1,7 @@
 {
   "name": "BuildWise AI — GitHub Codespaces",
-  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
   "features": {
-    "ghcr.io/devcontainers/features/python:1": {
-      "version": "3.12"
-    },
     "ghcr.io/devcontainers/features/node:1": {
       "version": "20"
     }
@@ -17,9 +14,10 @@
     },
     "8000": {
       "label": "BuildWise AI FastAPI Backend",
-      "onAutoForward": "notify"
+      "onAutoForward": "notify",
+      "visibility": "public"
     }
   },
-  "postCreateCommand": "python -m venv backend/.venv && backend/.venv/bin/pip install -r backend/requirements.txt && cd frontend && npm install",
-  "postStartCommand": "bash -c 'cd backend && ./.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 & cd frontend && npm run dev -- -H 0.0.0.0 -p 3000 &'"
+  "postCreateCommand": "pip install --no-cache-dir -r backend/requirements.txt && cd frontend && npm install",
+  "postStartCommand": "bash -c 'nohup uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port 8000 >/tmp/backend.log 2>&1 </dev/null & nohup npm --prefix frontend run dev -- -H 0.0.0.0 -p 3000 >/tmp/frontend.log 2>&1 </dev/null & sleep 1'"
 }
